@@ -295,7 +295,9 @@ def optimize_dist_images(max_dimension: int = 640):
     for img_dir in [DIST_DIR / "images", DIST_DIR / "public" / "images"]:
         if not img_dir.exists():
             continue
-        for img_path in img_dir.glob("*"):
+        for img_path in img_dir.rglob("*"):
+            if not img_path.is_file():
+                continue
             if img_path.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
                 continue
             # Skip QR codes or site logos
