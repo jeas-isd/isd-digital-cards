@@ -198,6 +198,7 @@ def render_card_html(template: str, card: dict) -> str:
         qr_img_src = f"https://api.qrserver.com/v1/create-qr-code/?size=620x620&amp;margin=10&amp;color=012250&amp;bgcolor=ffffff&amp;data={encoded_url}"
 
     replacements = {
+        "__SLUG__": slug,
         "__FULL_NAME__": full_name,
         "__FIRST_NAME__": first_name,
         "__LAST_NAME__": last_name,
@@ -224,6 +225,45 @@ def render_card_html(template: str, card: dict) -> str:
     for key, val in replacements.items():
         result = result.replace(key, val)
     return result
+
+
+def generate_manifest(card: dict) -> str:
+    """Generate a per-card Web App Manifest so each card installs to its own URL."""
+    slug = card["slug"]
+    full_name = card["fullName"]
+    company = card.get("company", "Integrated Security Design Ltd")
+    manifest = {
+        "name": f"{full_name} — {company}",
+        "short_name": full_name,
+        "description": f"Digital Business Card for {full_name}, {card['jobTitle']} at {company}.",
+        "start_url": f"/{slug}",
+        "scope": "/",
+        "display": "standalone",
+        "orientation": "portrait",
+        "background_color": "#012250",
+        "theme_color": "#012250",
+        "icons": [
+            {
+                "src": "/icons/icon-192.png",
+                "sizes": "192x192",
+                "type": "image/png",
+                "purpose": "any",
+            },
+            {
+                "src": "/icons/icon-512.png",
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "any",
+            },
+            {
+                "src": "/icons/icon-maskable-512.png",
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "maskable",
+            },
+        ],
+    }
+    return json.dumps(manifest, indent=2) + "\n"
 
 
 def make_redirect_page(target_url: str, title: str = "Redirecting...") -> str:
@@ -342,11 +382,12 @@ def main():
             legacy_vcf = PUBLIC_VCF_DIR / "nicky-stokes.vcf"
             legacy_vcf.write_text(vcf_content, encoding="utf-8")
 
-        # 2. Render Card HTML to dist/<slug>/index.html
+        # 2. Render Card HTML and PWA manifest to dist/<slug>/
         card_html = render_card_html(template, card)
         card_dist = DIST_DIR / slug
         card_dist.mkdir(parents=True, exist_ok=True)
         (card_dist / "index.html").write_text(card_html, encoding="utf-8")
+        (card_dist / "manifest.webmanifest").write_text(generate_manifest(card), encoding="utf-8")
         print(f"Generated Card Page: dist/{slug}/index.html")
 
         # If nstokes, also generate legacy root index.html in repo root

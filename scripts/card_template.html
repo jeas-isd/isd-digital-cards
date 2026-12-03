@@ -10,8 +10,13 @@
   <meta property="og:type" content="profile" />
   <meta property="og:url" content="__CARD_URL__" />
   <meta name="theme-color" content="#012250" />
-  <link rel="icon" href="https://isd-tech.com/wp-content/uploads/2021/03/cropped-favicon-32x32.png" sizes="32x32" />
-  <link rel="apple-touch-icon" href="https://isd-tech.com/wp-content/uploads/2021/03/cropped-favicon-180x180.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="__FULL_NAME__" />
+  <link rel="manifest" href="/__SLUG__/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -50,7 +55,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding: 16px 14px 36px;
+      padding: max(16px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(36px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
       position: relative;
       overflow-x: hidden;
     }
@@ -796,6 +801,12 @@
         qrModal.classList.add('open');
       }
     });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
